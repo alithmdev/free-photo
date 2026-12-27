@@ -1,0 +1,10 @@
+{
+  "name": "free-photo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HEIC to JPG, backgrounds away, crop and shrink. Photos stay on your device.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": { "start": "node serve.mjs", "test": "node --test" },
+  "engines": { "node": ">=22" }
+}
