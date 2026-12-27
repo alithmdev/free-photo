@@ -2,7 +2,7 @@
 
 Turn iPhone photos into JPG, take away backgrounds, crop, brighten and shrink a whole batch of photos at once.
 
-**[Open the app](https://alithmdev.github.io/free-photo/)**. It runs in the browser on a computer or a phone. No account and no watermark. Your photos are never uploaded, not even for taking the background away: a small model does that on your own device.
+**[Open the app](https://alithm.dev/photo/)** in the browser, on a computer or a phone, or **[download it](https://github.com/alithmdev/free-photo/releases/latest)** for Windows, Mac or Linux. No account and no watermark. Your photos are never uploaded, not even for taking the background away: a small model does that on your own device.
 
 ![Four photos on a strip of film. The coffee cup has no background any more, and the cat is circled in red and sits on light blue](docs/film.png)
 
@@ -18,6 +18,7 @@ Turn iPhone photos into JPG, take away backgrounds, crop, brighten and shrink a 
 
 ## Good to know
 
+- The installers aren't signed, so Windows and Mac warn you before the first start. [The release page](https://github.com/alithmdev/free-photo/releases/latest) says what that means and how to check a file.
 - Taking a background away takes about three seconds a photo on a normal laptop. The first time, 9 MB are loaded for it.
 - It looks for the main thing in the photo. With several people or things it can choose the wrong one.
 - 2×2 inch gives you the right shape. Check the other rules for passport photos yourself, such as the size of the head.
