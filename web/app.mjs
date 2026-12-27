@@ -2,7 +2,7 @@ import W from './words.mjs'
 import * as C from './core.mjs'
 import { openFile, findSubject, draw, make } from './look.mjs'
 import { zip } from './zip.mjs'
-import { give, unsaved } from './give.mjs'
+import { give, unsaved, forComputer } from './give.mjs'
 
 const $ = (id) => document.getElementById(id), files = new Map(), history = C.past([])
 let photos = [], chosen = new Set(), anchor = null, focus = null, dirty = false, fileNo = 0, out = { type: 'jpg', long: 0, most: 0 }, tint = '#bcd7e8'
@@ -177,3 +177,4 @@ addEventListener('beforeunload', (e) => { if (dirty && photos.length) e.preventD
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {})
 if ('launchQueue' in window) launchQueue.setConsumer(async (l) => { if (l.files?.length) add(await Promise.all(l.files.map((f) => f.getFile()))) })
 show()
+document.getElementById('get').hidden = !forComputer

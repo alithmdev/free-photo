@@ -30,6 +30,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:st
 .ask h1{font-size:clamp(38px,6.6vw,74px);line-height:1;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
 .ask p{margin-top:18px;font-size:19px;max-width:46ch}
 .ask button{margin-top:26px;min-height:56px;padding:0 30px;font-size:19px}
+.fine a{color:inherit}
 .ask .fine{font-size:16px;color:var(--soft);margin-top:14px}
 .over main{outline:4px dashed var(--pencil);outline-offset:-12px}
 #sheet{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 0;padding:26px 22px 60px;align-content:start}
