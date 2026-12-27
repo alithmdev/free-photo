@@ -6,18 +6,23 @@ ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, Mat
 ort.env.logLevel = 'error'
 let ready
 
+const ENGINE = { file: './vendor/ort/ort-wasm-simd-threaded.wasm', bytes: 14848852, weight: 0.47 } // weight: its share of what really travels, packed
+
 async function load(tell) {
-  const store = await caches.open('free-photo helper').catch(() => null), address = new URL(MODEL.file, import.meta.url).href // kept apart from the app, so an update doesn't load it again
-  let bytes = await (await store?.match(address))?.arrayBuffer()
-  if (!bytes) {
-    const res = await fetch(address); if (!res.ok) throw new Error('model ' + res.status)
+  const store = await caches.open('free-photo helper').catch(() => null), done = [0, 0] // kept apart from the app, so an update doesn't load it again
+  const part = async ({ file, bytes }, n, weight) => {
+    const address = new URL(file, import.meta.url).href + '?' + bytes, step = (v) => { done[n] = v * weight; tell(Math.min(0.99, done[0] + done[1])) }, kept = await (await store?.match(address))?.arrayBuffer()
+    if (kept) return step(1), kept
+    const res = await fetch(address); if (!res.ok) throw new Error(file + ' ' + res.status)
     const reader = res.body.getReader(), parts = []; let got = 0
-    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; tell(Math.min(0.99, got / MODEL.bytes)) }
-    if (got !== MODEL.bytes) throw new Error('model is not complete')
-    const blob = new Blob(parts); bytes = await blob.arrayBuffer(); await store?.put(address, new Response(blob)).catch(() => {})
+    for (;;) { const { done: end, value } = await reader.read(); if (end) break; parts.push(value); got += value.length; step(Math.min(1, got / bytes)) }
+    if (got !== bytes) throw new Error(file + ' is not complete')
+    const blob = new Blob(parts); await store?.put(address, new Response(blob)).catch(() => {})
+    return blob.arrayBuffer()
   }
-  tell(1)
-  return ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
+  const [engine, model] = await Promise.all([part(ENGINE, 0, ENGINE.weight), part(MODEL, 1, 1 - ENGINE.weight)])
+  tell(1); ort.env.wasm.wasmBinary = engine
+  return ort.InferenceSession.create(model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
 }
 
 addEventListener('message', async ({ data: { id, rgba, n } }) => {

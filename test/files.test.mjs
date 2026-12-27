@@ -13,3 +13,7 @@ test('the app talks to no other site', () => {
   assert.match(read('index.html'), /connect-src 'self'/)
 })
 test('every icon in the manifest is there', () => { for (const i of JSON.parse(read('app.webmanifest')).icons) assert.ok(fs.existsSync(new URL(i.src, web)), i.src) })
+test('the sizes the loading bar counts with are right', async () => {
+  const { MODEL } = await import('../web/model.mjs'), engine = /ENGINE = \{ file: '(.*?)', bytes: (\d+)/.exec(read('cut.mjs'))
+  assert.equal(fs.statSync(new URL(MODEL.file, web)).size, MODEL.bytes); assert.equal(fs.statSync(new URL(engine[1], web)).size, +engine[2])
+})
