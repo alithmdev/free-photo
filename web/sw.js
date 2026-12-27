@@ -1,0 +1,18 @@
+// Keeps the app on the device, so it opens without internet. VERSION is raised with every release.
+const VERSION = 'free-photo 0.1.0', HELPER = 'free-photo helper' // the model that finds subjects, stored by cut.mjs
+const FILES = ['./', 'style.css', 'app.mjs', 'core.mjs', 'look.mjs', 'mask.mjs', 'cut.mjs', 'model.mjs', 'jpeg.mjs', 'heic.mjs', 'zip.mjs', 'words.mjs', 'icon.svg', 'icon-192.png', 'app.webmanifest', 'vendor/heif/libheif-bundle.mjs']
+addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())))
+addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith('free-photo ') && k !== VERSION && k !== HELPER).map((k) => caches.delete(k)))).then(() => clients.claim())))
+// With these two headers the browser lets the app use more than one processor core. GitHub Pages can't send them, so they are added here.
+const alone = (r) => { if (!r.body || r.type === 'opaque' || r.redirected) return r; const h = new Headers(r.headers); h.set('Cross-Origin-Opener-Policy', 'same-origin'); h.set('Cross-Origin-Embedder-Policy', 'require-corp'); return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h }) }
+addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url)
+  if (e.request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(registration.scope)) return
+  e.respondWith(caches.open(VERSION).then(async (c) => {
+    const kept = await c.match(e.request, { ignoreSearch: true })
+    if (kept) return alone(kept)
+    const got = await fetch(e.request)
+    if (got.ok && url.pathname.includes('/vendor/ort/')) await c.put(e.request, got.clone())
+    return alone(got)
+  }))
+})

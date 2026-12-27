@@ -1,0 +1,5 @@
+// A small local server for the app: node serve.mjs, then open http://localhost:4300
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'
+const root = path.resolve(import.meta.dirname, 'web'), type = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', wasm: 'application/wasm', webmanifest: 'application/manifest+json' }
+export const serve = (port = 4300) => new Promise((r) => { const s = http.createServer((q, a) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!f.startsWith(root + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return a.writeHead(404).end(); a.writeHead(200, { 'content-type': type[f.split('.').pop()] ?? 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(a) }).listen(port, '127.0.0.1', () => r(s)) })
+if (import.meta.main) { await serve(+(process.env.PORT ?? 4300)); console.log('http://localhost:' + (process.env.PORT ?? 4300)) }

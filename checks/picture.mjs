@@ -1,0 +1,7 @@
+// Makes the pictures for the README: EDGE=<edge.mjs> FIXTURES=<folder with the four photos> node checks/picture.mjs
+import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { serve } from '../serve.mjs'
+const { edge, sleep } = await import(pathToFileURL(process.env.EDGE)), s = await serve(0), b = await edge([]), p = await b.page(1360, 780, { awake: true })
+await p.open('http://localhost:' + s.address().port + '/'); await p.until(`document.getElementById('tools').children.length`)
+const { root } = await p.send('DOM.getDocument'), { nodeId } = await p.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#files' }); await p.send('DOM.setFileInputFiles', { nodeId, files: ['coffee.png', 'chelsea.png', 'coffee.png', 'chelsea.png'].map((f) => path.resolve(process.env.FIXTURES, f)) }); await p.until(`document.querySelectorAll('#sheet li canvas').length===4`)
+const press = (t) => p.js(`[...document.querySelectorAll('#side button')].find(b=>b.textContent==='${t}').click()`), li = (...n) => p.js(`${JSON.stringify(n)}.forEach(i=>document.querySelectorAll('#sheet li')[i].click())`)
+await li(2); await press('Take away'); await p.until(`document.querySelector('.see')`, 30000); await li(2, 3); await press('Color'); await sleep(5000); await p.js('document.activeElement.blur()'); await sleep(200); await p.shot('docs/film.png'); console.log(b.errors); b.close(); s.close(); s.closeAllConnections()

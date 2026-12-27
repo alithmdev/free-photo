@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Free Photo: HEIC to JPG, take away backgrounds, crop and shrink photos</title>
+<meta name="description" content="Turn iPhone photos (HEIC) into JPG, take away the background, crop, brighten and shrink many photos at once. No account, and your photos stay on your device.">
+<meta name="theme-color" content="#b9c0c6">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar"><a class="name" href="./">Free Photo</a><div class="tools" id="tools" hidden></div></header>
+<main>
+  <section id="start">
+    <div class="film" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ask">
+      <h1>Photos in, ready to send</h1>
+      <p>Turns iPhone photos into JPG. Takes backgrounds away. Crops, brightens and shrinks a whole batch at once.</p>
+      <button class="main" id="choose" type="button">Choose photos</button>
+      <p class="fine">Or drop them here. They stay on this device, and there is no account.</p>
+    </div>
+  </section>
+  <ol id="sheet" hidden></ol>
+  <aside id="side" hidden></aside>
+</main>
+<input id="files" type="file" multiple hidden accept="image/*,.heic,.heif">
+<dialog id="near"></dialog>
+<div id="said" role="status" aria-live="polite"></div>
+<noscript>This app needs JavaScript. It runs on your own device.</noscript>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
