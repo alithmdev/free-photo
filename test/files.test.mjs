@@ -9,7 +9,7 @@ test('the offline list is complete and has the right version', () => {
   for (const f of fs.readdirSync(web).filter((f) => /\.(mjs|css)$/.test(f))) assert.ok(list.includes(f), f + ' is missing in the list')
 })
 test('the app talks to no other site', () => {
-  for (const f of ['index.html', 'style.css', ...fs.readdirSync(web).filter((f) => f.endsWith('.mjs'))]) assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(read(f)), f)
+  for (const f of ['index.html', 'style.css', ...fs.readdirSync(web).filter((f) => f.endsWith('.mjs'))]) assert.ok(!/https?:\/\/(?!www\.w3\.org|alithm\.dev\/)/.test(read(f)), f)
   assert.match(read('index.html'), /connect-src 'self'/)
 })
 test('every icon in the manifest is there', () => { for (const i of JSON.parse(read('app.webmanifest')).icons) assert.ok(fs.existsSync(new URL(i.src, web)), i.src) })

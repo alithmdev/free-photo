@@ -1,1 +1,6 @@
 node_modules/
+out/
+desktop/target/
+desktop/icons/
+desktop/gen/
+desktop/web/

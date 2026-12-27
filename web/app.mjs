@@ -2,6 +2,7 @@ import W from './words.mjs'
 import * as C from './core.mjs'
 import { openFile, findSubject, draw, make } from './look.mjs'
 import { zip } from './zip.mjs'
+import { give, unsaved } from './give.mjs'
 
 const $ = (id) => document.getElementById(id), files = new Map(), history = C.past([])
 let photos = [], chosen = new Set(), anchor = null, focus = null, dirty = false, fileNo = 0, out = { type: 'jpg', long: 0, most: 0 }, tint = '#bcd7e8'
@@ -17,7 +18,8 @@ const size = (n) => (n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.r
 const target = () => (chosen.size ? chosen : new Set(photos.map((p) => p.id))), lead = () => photos.find((p) => chosen.has(p.id)) ?? photos[0]
 
 // ---- state
-function put(next) { photos = next; dirty = true; chosen = new Set([...chosen].filter((id) => photos.some((p) => p.id === id))); show() }
+function mark(yes) { dirty = yes; unsaved(yes && photos.length > 0) }
+function put(next) { photos = next; mark(true); chosen = new Set([...chosen].filter((id) => photos.some((p) => p.id === id))); show() }
 function change(next, kind) { if (next !== photos) { history.set(next, kind); put(next) } }
 const edit = (set, kind) => change(C.change(photos, target(), set), kind && kind + [...target()].join())
 const card = (id) => $('sheet').querySelector(`[data-id="${id}"]`)
@@ -160,8 +162,8 @@ async function save() {
   try {
     for (const [i, p] of list.entries()) { say(W.making(i + 1, list.length), false, true); done.push({ name: names[i], blob: await make(p, files.get(p.file), out) }) }
     const one = done.length === 1, blob = one ? done[0].blob : zip(await Promise.all(done.map(async (d) => ({ name: d.name, bytes: new Uint8Array(await d.blob.arrayBuffer()) })))), name = one ? names[0] : 'Photos.zip'
-    const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000)
-    say(W.saved(name, size(blob.size)) + '. ' + W.hidden); dirty = false
+    const got = await give(blob, name)
+    if (got) { say(W.saved(got, size(blob.size)) + '. ' + W.hidden); mark(false) } else say('')
   } catch (e) { console.error(e); say(W.failed, true) } finally { working = false }
 }
 const choose = () => $('files').click()

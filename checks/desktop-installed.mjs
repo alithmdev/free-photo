@@ -1,0 +1,10 @@
+// Windows: puts the finished installer on this machine without a question, opens the installed app, looks at it, and takes it away again. node checks/desktop-installed.mjs <setup.exe>. Made for GitHub's machines, it installs for real.
+import fs from 'node:fs'; import path from 'node:path'; import { spawn, spawnSync } from 'node:child_process'
+const say = (ok, t) => { console.log((ok ? 'ok   ' : 'FAIL ') + t); if (!ok) process.exitCode = 1 }, sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+if (!process.env.GITHUB_ACTIONS) { console.log('This installs the app. It only runs on GitHub.'); process.exit(1) }
+const put = spawnSync(path.resolve(process.argv[2]), ['/S']); say(put.status === 0, 'the installer ran without a question'); const home = path.join(process.env.LOCALAPPDATA, 'Free Photo'), exe = fs.readdirSync(home).filter((f) => f.endsWith('.exe') && !/^uninstall/i.test(f))[0]; say(!!exe, `installed: ${fs.readdirSync(home).join(', ')}`)
+const menu = path.join(process.env.APPDATA, 'Microsoft/Windows/Start Menu/Programs'); say(fs.readdirSync(menu, { recursive: true }).some((f) => f.includes('Free Photo')), 'it is in the Start menu')
+fs.mkdirSync('out', { recursive: true }); const app = spawn(path.join(home, exe)); let ended = false; app.on('exit', () => { ended = true }); await sleep(12000)
+spawnSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save('${path.resolve('out/installed.png')}')`])
+say(!ended, 'the installed app is open'); app.kill(); await sleep(1500)
+spawnSync(path.join(home, 'uninstall.exe'), ['/S']); for (let i = 0; i < 100 && fs.existsSync(path.join(home, exe)); i++) await sleep(100); say(!fs.existsSync(path.join(home, exe)), 'and it can be taken away again'); process.exit()
