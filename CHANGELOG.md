@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-28)
 
 - "Fix the edges": when the background is off, paint parts back or take more away. It works with a mouse, a finger or a pen, with zoom, Undo and Redo.
 - What you painted stays when you change the background, crop or save.

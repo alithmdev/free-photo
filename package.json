@@ -1,6 +1,6 @@
 {
   "name": "free-photo",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "description": "HEIC to JPG, backgrounds away, crop and shrink. Photos stay on your device.",
   "license": "MIT",
