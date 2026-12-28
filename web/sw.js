@@ -1,6 +1,6 @@
 // Keeps the app on the device, so it opens without internet. VERSION is raised with every release.
 const VERSION = 'free-photo 0.2.2', HELPER = 'free-photo helper' // the two files that find subjects, stored by cut.mjs
-const FILES = ['./', 'style.css', 'app.mjs', 'give.mjs', 'core.mjs', 'look.mjs', 'mask.mjs', 'cut.mjs', 'model.mjs', 'vendor/ort/ort.wasm.min.mjs', 'vendor/ort/ort-wasm-simd-threaded.mjs', 'jpeg.mjs', 'heic.mjs', 'zip.mjs', 'words.mjs', 'icon.svg', 'icon-192.png', 'app.webmanifest', 'vendor/heif/libheif-bundle.mjs']
+const FILES = ['./', 'style.css', 'app.mjs', 'give.mjs', 'core.mjs', 'look.mjs', 'mask.mjs', 'paint.mjs', 'brush.mjs', 'cut.mjs', 'model.mjs', 'vendor/ort/ort.wasm.min.mjs', 'vendor/ort/ort-wasm-simd-threaded.mjs', 'jpeg.mjs', 'heic.mjs', 'zip.mjs', 'words.mjs', 'icon.svg', 'icon-192.png', 'app.webmanifest', 'vendor/heif/libheif-bundle.mjs']
 addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())))
 addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith('free-photo ') && k !== VERSION && k !== HELPER).map((k) => caches.delete(k)))).then(() => clients.claim())))
 // With these two headers the browser lets the app use more than one processor core. GitHub Pages can't send them, so they are added here.

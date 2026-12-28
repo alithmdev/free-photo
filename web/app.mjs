@@ -2,6 +2,7 @@ import W from './words.mjs'
 import * as C from './core.mjs'
 import { openFile, findSubject, draw, make } from './look.mjs'
 import { zip } from './zip.mjs'
+import { fix } from './brush.mjs'
 import { give, unsaved, forComputer } from './give.mjs'
 
 const $ = (id) => document.getElementById(id), files = new Map(), history = C.past([])
@@ -77,17 +78,24 @@ $('sheet').addEventListener('keydown', (e) => {
 })
 function drop() { const at = photos.findIndex((p) => target().has(p.id)), ids = target(), next = photos.filter((p) => !ids.has(p.id)); focus = next[Math.min(at, next.length - 1)]?.id; chosen = new Set(); change(next); card(focus)?.focus() }
 addEventListener('keydown', (e) => {
-  if ($('near').open || /TEXTAREA|SELECT/.test(e.target.tagName) || !(e.ctrlKey || e.metaKey) || !photos.length) return
+  if ($('near').open || $('fix').open || /TEXTAREA|SELECT/.test(e.target.tagName) || !(e.ctrlKey || e.metaKey) || !photos.length) return
   const k = e.key.toLowerCase()
   if (k === 'z' || k === 'y') { e.preventDefault(); put(k === 'y' || e.shiftKey ? history.redo() : history.undo()) }
   if (k === 'a') { e.preventDefault(); chosen = new Set(photos.map((p) => p.id)); show() }
   if (k === 's') { e.preventDefault(); save() }
 })
 
+// ---- the brush
+const fixable = (p) => p.back !== 'keep' && !!files.get(p.file).mask
+function brush(id, done) {
+  const p = photos.find((x) => x.id === id)
+  fix($('fix'), p, files.get(p.file), { el, button, done, touched: () => mark(true), keep: (paint) => change(C.change(photos, new Set([id]), { paint })) })
+}
+
 // ---- the side with the settings
 let drawnSide = ''
 function side() {
-  const p = lead(), hold = document.activeElement?.dataset?.key, key = [chosen.size, photos.length, p.back, p.shape, out.type, tint, photos.some((x) => target().has(x.id) && x.back === 'clear')].join('|')
+  const p = lead(), hold = document.activeElement?.dataset?.key, edges = () => photos.find((x) => target().has(x.id) && fixable(x)), key = [chosen.size, photos.length, !!edges(), p.back, p.shape, out.type, tint, photos.some((x) => target().has(x.id) && x.back === 'clear')].join('|')
   $('who') && ($('who').textContent = W.who(chosen.size, photos.length))
   for (const k of ['light', 'contrast', 'warmth']) { const r = $(k); if (r) { r.value = p[k]; r.nextElementSibling.textContent = p[k] } }
   if (key === drawnSide) return
@@ -96,6 +104,7 @@ function side() {
   const custom = !['keep', 'clear', '#ffffff'].includes(p.back), B = W.back, F = W.file
   const back = pick(B.title, [['keep', B.keep], ['clear', B.clear], ['#ffffff', B.white], ['tint', B.color]], (k) => (k === 'tint' ? custom : p.back === k), (k) => cut(k === 'tint' ? tint : k))
   if (custom) back.lastChild.append(el('input', { type: 'color', value: p.back, 'aria-label': B.color, 'data-key': 'tint', oninput: (e) => { tint = e.target.value; edit({ back: tint }, 'tint') } }))
+  if (edges()) back.append(button(W.fix.open, () => brush(edges().id), { className: 'edges', 'data-key': 'fix' }))
   if (!helped) back.append(el('p', { className: 'note' }, B.first(MB)))
   const slide = (k) => el('label', { className: 'row' }, W.light[k], el('input', { type: 'range', id: k, min: -100, max: 100, value: p[k], 'data-key': k, oninput: (e) => edit({ [k]: +e.target.value }, k), ondblclick: () => edit({ [k]: 0 }) }), el('output', {}, p[k]))
   const list = (label, key2, all) => el('label', { className: 'line' }, label, el('select', { 'data-key': key2, onchange: (e) => { out = { ...out, [key2]: key2 === 'type' ? e.target.value : +e.target.value }; side() } }, all.map(([v, w]) => el('option', { value: v, selected: String(v) === String(out[key2]) }, w))))
@@ -136,7 +145,7 @@ function closer(id) {
   const go = (by) => { const to = photos[photos.findIndex((x) => x.id === id) + by]; if (to) closer(to.id) }
   const i = photos.findIndex((x) => x.id === id), b = button(W.before, null, { id: 'before' }), was = (v) => { if (old !== v) { old = v; view() } }
   b.onpointerdown = () => was(true); b.onpointerup = b.onpointerleave = b.onblur = () => was(false); b.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); was(true) } }; b.onkeyup = () => was(false)
-  strip.append(button(W.prev, () => go(-1), { disabled: i === 0 }), button(W.next, () => go(1), { disabled: i === photos.length - 1 }), b, el('span', { className: 'gap' }), button(W.done, () => d.close(), { className: 'main', id: 'done' }))
+  strip.append(button(W.prev, () => go(-1), { disabled: i === 0 }), button(W.next, () => go(1), { disabled: i === photos.length - 1 }), b, ...(fixable(p()) ? [button(W.fix.open, () => brush(id, view))] : []), el('span', { className: 'gap' }), button(W.done, () => d.close(), { className: 'main', id: 'done' }))
   foot.append(el('label', {}, W.zoom, el('input', { type: 'range', min: 1, max: 4, step: 0.02, value: p().zoom, id: 'zoom', oninput: (e) => { only({ zoom: +e.target.value }, 'zoom'); view() } })), el('span', { className: 'note' }, W.drag))
   const drag = (dx, dy, kind) => { const q = p(), k = C.keep(q), t = C.turned(q), c = big.firstChild.getBoundingClientRect(), f = k.w / c.width; only({ at: [(k.x + k.w / 2 - dx * f) / t.w, (k.y + k.h / 2 - dy * f) / t.h] }, kind); view() }
   let from = null, n = 0

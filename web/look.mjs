@@ -2,6 +2,7 @@
 import * as C from './core.mjs'
 import { kindOf } from './jpeg.mjs'
 import { cleanEdges, sharpen, toAlpha } from './mask.mjs'
+import { apply } from './paint.mjs'
 
 export const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) })
 const paint = (src, w = src.width, h = src.height) => { const c = canvas(w, h), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c }
@@ -57,15 +58,25 @@ export async function findSubject(f, onStep) {
     fx.putImageData(soft, 0, 0); f.mask = fine
   } catch (e) { cutter.terminate(); cutter = null; throw e }
 }
-function cutOut(f, src) {
+function cutOut(f, src, paint) {
   const c = canvas(src.width, src.height), x = c.getContext('2d', { willReadFrequently: true })
   x.imageSmoothingQuality = 'high'; x.drawImage(f.mask, 0, 0, c.width, c.height)
   const a = x.getImageData(0, 0, c.width, c.height).data
   x.globalCompositeOperation = 'copy'; x.drawImage(src, 0, 0)
   const d = x.getImageData(0, 0, c.width, c.height)
+  const orig = paint && d.data.slice()
   for (let i = 3; i < a.length; i += 4) d.data[i] = a[i]
-  cleanEdges(d.data, c.width, c.height); x.putImageData(d, 0, 0)
+  cleanEdges(d.data, c.width, c.height)
+  if (paint) apply(d.data, orig, c.width, c.height, paint) // what the brush did
+  x.putImageData(d, 0, 0)
   return c
+}
+
+// the screen size of the cut is kept, one without painting and the painted one that was drawn last
+function smallCut(f, paint) {
+  if (!paint) return (f.cuts.small ??= cutOut(f, f.small))
+  if (f.cuts.painted?.n !== paint.n) f.cuts.painted = { n: paint.n, c: cutOut(f, f.small, paint) }
+  return f.cuts.painted.c
 }
 
 /** Draws photo p. small: for the screen, quick. original: without any change except turning. */
@@ -73,7 +84,7 @@ export async function draw(p, f, { long = 0, small = true, original = false } = 
   if (original) p = { ...p, back: 'keep', light: 0, contrast: 0, warmth: 0 }
   const b = C.keep(p), out = C.outSize(p, long), cutting = p.back !== 'keep' && f.mask
   let src = small && !cutting ? f.small : null
-  if (!src) { if (small) src = f.cuts.small ??= cutOut(f, f.small); else { src = await f.full(); if (cutting) src = cutOut(f, src) } }
+  if (!src) { if (small) src = smallCut(f, p.paint); else { src = await f.full(); if (cutting) src = cutOut(f, src, p.paint) } }
   const c = canvas(out.w, out.h), x = c.getContext('2d', { willReadFrequently: true }), k = out.w / b.w
   x.imageSmoothingQuality = 'high'; x.setTransform(k, 0, 0, k, -b.x * k, -b.y * k)
   const t = C.turned(p); x.translate(t.w / 2, t.h / 2); x.rotate((p.rot * Math.PI) / 180)

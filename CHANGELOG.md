@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- "Fix the edges": when the background is off, paint parts back or take more away. It works with a mouse, a finger or a pen, with zoom, Undo and Redo.
+- What you painted stays when you change the background, crop or save.
+- When nothing is found in a photo, you can bring it back by hand.
+
 ## 0.2.2 (2026-12-28)
 
 - A long screenshot keeps its width, so it stays readable. Before, the longest side was cut to 6,000 pixels.
