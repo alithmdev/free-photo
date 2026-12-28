@@ -1,6 +1,6 @@
 name: Test and publish
 on:
-  push: { branches: [main] }
+  push: { branches: [main, spanish] }
   pull_request:
 permissions: { contents: read }
 jobs:
@@ -12,9 +12,19 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: node --test
+  languages: # both languages in a real browser, back and forth
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: alithmdev/free-resume, path: out/tools }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node checks/languages.mjs 25
+        env: { EDGE: '${{ github.workspace }}/out/tools/checks/edge.mjs' }
   publish:
     if: github.ref == 'refs/heads/main'
-    needs: test
+    needs: [test, languages]
     runs-on: ubuntu-latest
     permissions: { pages: write, id-token: write }
     environment: { name: github-pages, url: '${{ steps.out.outputs.page_url }}' }
