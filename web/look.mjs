@@ -5,7 +5,7 @@ import { cleanEdges, sharpen, toAlpha } from './mask.mjs'
 
 export const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) })
 const paint = (src, w = src.width, h = src.height) => { const c = canvas(w, h), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c }
-const MOST = 6000, SMALL = 1100
+const SMALL = 1100
 
 /** Gives { name, w, h, open(small) }. Full-size dots are only held while they are needed. */
 export async function openFile(file) {
@@ -17,9 +17,9 @@ export async function openFile(file) {
   try {
     let full
     if (kind === 'heic') { full = await heic(file, bytes); blob = await new Promise((r) => full.toBlob(r, 'image/jpeg', 0.97)) } else full = await createImageBitmap(blob)
-    const k = Math.min(1, MOST / Math.max(full.width, full.height)), w = Math.round(full.width * k), h = Math.round(full.height * k), s = Math.min(1, SMALL / Math.max(w, h)), small = paint(full, w * s, h * s)
+    const { w, h } = C.keptSize(full.width, full.height), less = w < full.width, s = Math.min(1, SMALL / Math.max(w, h)), small = paint(full, w * s, h * s)
     full.close?.()
-    return { name: file.name, w, h, small, full: async () => { const b = await createImageBitmap(blob), c = paint(b, w, h); b.close(); return c }, cuts: {} }
+    return { name: file.name, w, h, less, small, full: async () => { const b = await createImageBitmap(blob), c = paint(b, w, h); b.close(); return c }, cuts: {} }
   } catch (e) { console.warn(e); throw fail('broken') }
 }
 

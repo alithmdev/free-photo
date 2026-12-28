@@ -149,10 +149,10 @@ function closer(id) {
 
 // ---- in and out
 async function add(list) {
-  const fresh = [], wrong = []
-  for (const f of list) { say(W.reading(f.name), false, true); try { const got = await openFile(f), id = 'x' + ++fileNo; files.set(id, got); fresh.push(C.photo(id, f.name, got.w, got.h)) } catch (e) { wrong.push(W[e.why ?? 'broken'](f.name)) } }
+  const fresh = [], wrong = [], less = []
+  for (const f of list) { say(W.reading(f.name), false, true); try { const got = await openFile(f), id = 'x' + ++fileNo; files.set(id, got); fresh.push(C.photo(id, f.name, got.w, got.h)); if (got.less) less.push(W.less(f.name, got.w, got.h)) } catch (e) { wrong.push(W[e.why ?? 'broken'](f.name)) } }
   if (fresh.length) change([...photos, ...fresh])
-  say(wrong.join(' '), wrong.length > 0)
+  say([...wrong, ...less].join(' '), wrong.length > 0)
 }
 let working = false
 async function save() {

@@ -44,3 +44,8 @@ test('a blurry cut snaps to the edge in the photo', () => {
   const o = sharpen(d, a, w, h, 8), at = (x) => o[20 * w + x]
   assert.ok(at(36) < 60 && at(43) > 195, at(36) + ' ' + at(43)); assert.equal(at(5), 0); assert.equal(at(75), 255)
 })
+test('a long screenshot stays readable, a huge picture gets smaller', () => {
+  assert.deepEqual(c.keptSize(1080, 15000), { w: 1080, h: 15000 })
+  const g = c.keptSize(16320, 12240); assert.ok(g.w * g.h <= 36e6 && g.w > 4000 && Math.abs(g.w / g.h - 4 / 3) < 0.01)
+  assert.equal(c.keptSize(900, 30000).h, 16000); assert.deepEqual(c.keptSize(200000, 1), { w: 16000, h: 1 })
+})

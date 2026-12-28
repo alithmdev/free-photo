@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-28)
+
+- A long screenshot keeps its width, so it stays readable. Before, the longest side was cut to 6,000 pixels.
+- Very large photos keep more pixels, and the app says at which size they will be saved.
+- The web version has a link to the app for your computer.
+
 ## 0.2.0 (2026-12-28)
 
 - An installed app for Windows, Mac and Linux, next to the one in the browser. It works without internet from the first start.

@@ -4,7 +4,7 @@ export default {
   add: 'Add photos', undo: 'Undo', redo: 'Redo', save: (n) => (n === 1 ? 'Save photo' : `Save ${n} photos`), every: 'Choose all', none: 'Choose none',
   who: (n, all) => (n ? `Changes go to ${s(n, 'chosen photo')}` : all === 1 ? 'Changes go to this photo' : `Changes go to all ${all} photos`),
   photoOf: (n, all, name) => `Photo ${n} of ${all}, ${name}`, look: 'Look closer', copy: 'Copy', remove: 'Remove', reset: 'Back to the original',
-  reading: (n) => `Opening ${n}`, broken: (n) => `${n} can't be opened. It may be damaged.`, unknown: (n) => `${n} isn't a photo.`, empty: (n) => `${n} is empty.`,
+  reading: (n) => `Opening ${n}`, broken: (n) => `${n} can't be opened. It may be damaged.`, unknown: (n) => `${n} isn't a photo.`, empty: (n) => `${n} is empty.`, less: (n, w, h) => `${n} is very large. It will be saved at ${w} × ${h} pixels.`,
   back: { title: 'Background', keep: 'Keep', clear: 'Take away', white: 'White', color: 'Color', first: (mb) => `The first time, a ${mb} MB helper is loaded. After that it works without internet.`, loading: (p) => `Loading the helper, ${p}%`, cutting: (n, all) => (all > 1 ? `Cutting out photo ${n} of ${all}` : 'Cutting out the photo'), failed: 'The background could not be taken away. The photo is unchanged. Check your internet connection and try again.' },
   shape: { title: 'Shape', as: 'As it is', square: 'Square', portrait: '4:5', story: '9:16', wide: '16:9', print: 'Print 4×6', passport: '2×2 inch' },
   turn: { left: 'Turn left', right: 'Turn right' }, light: { title: 'Light', light: 'Brightness', contrast: 'Contrast', warmth: 'Warmth' },

@@ -75,3 +75,9 @@ export function past(first, most = 200) {
     undo() { kind = null; if (at > 0) at--; return list[at] }, redo() { kind = null; if (at < list.length - 1) at++; return list[at] },
   }
 }
+
+/** The size a picture is kept at. It counts all dots, so a long screenshot keeps its width and stays readable. */
+export function keptSize(w, h, dots = 36e6, side = 16000) {
+  const k = Math.min(1, Math.sqrt(dots / (w * h)), side / Math.max(w, h))
+  return k === 1 ? { w, h } : { w: Math.max(1, Math.floor(w * k)), h: Math.max(1, Math.floor(h * k)) }
+}
