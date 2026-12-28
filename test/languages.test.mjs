@@ -12,7 +12,7 @@ const flat = (o, way = '') => Object.entries(o).flatMap(([k, v]) => (typeof v ==
 const kinds = (o) => flat(o).map(([k, v]) => k + ': ' + typeof v).sort()
 
 test('every language has the words of the English one', async () => {
-  assert.ok(others.includes('es'))
+  assert.deepEqual([...others].sort(), ['de', 'es', 'pt'])
   for (const l of ['en', ...others]) {
     const w = l === 'en' ? en : (await import(`../web/words.${l}.mjs`)).default
     assert.deepEqual(kinds(w), kinds(en), l)

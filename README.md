@@ -6,7 +6,7 @@ Turn iPhone photos into JPG, take away backgrounds, crop, brighten and shrink a 
 
 ![Four photos on a strip of film. The coffee cup has no background any more, and the cat is circled in red and sits on light blue](docs/film.png)
 
-Also in Spanish: [alithm.dev/photo/es/](https://alithm.dev/photo/es/).
+Also in [Spanish](https://alithm.dev/photo/es/), [Portuguese](https://alithm.dev/photo/pt/) and [German](https://alithm.dev/photo/de/).
 
 ## What it does
 

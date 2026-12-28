@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- In Portuguese (Brazil) and German too, at alithm.dev/photo/pt/ and alithm.dev/photo/de/. A small list on the start page takes you from one language to another.
+
 ## 0.4.0 (2026-12-28)
 
 - In Spanish too, at alithm.dev/photo/es/, with a link between the two languages on the start page. The installed app starts in the language you chose last, or else in the language of your computer.

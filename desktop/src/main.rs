@@ -119,11 +119,13 @@ fn main() {
                     if UNSAVED.load(Relaxed) {
                         api.prevent_close();
                         let gone = same.clone();
-                        // the two languages of the pages; the Spanish one is at /es/
-                        let (text, close, back) = if same.url().is_ok_and(|u| u.path().starts_with("/es/")) {
-                            ("Tu trabajo todavía no está guardado. Se perderá si cierras la ventana.", "Cerrar de todos modos", "Volver")
-                        } else {
-                            ("Your work is not saved yet. It will be gone when you close the window.", "Close anyway", "Go back")
+                        // the languages of the pages: English is at /, the others at /es/, /pt/ and /de/
+                        let path = same.url().map(|u| u.path().to_owned()).unwrap_or_default();
+                        let (text, close, back) = match path.split('/').nth(1) {
+                            Some("es") => ("Tu trabajo todavía no está guardado. Se perderá si cierras la ventana.", "Cerrar de todos modos", "Volver"),
+                            Some("pt") => ("Seu trabalho ainda não foi salvo. Ele será perdido se você fechar a janela.", "Fechar mesmo assim", "Voltar"),
+                            Some("de") => ("Deine Arbeit ist noch nicht gespeichert. Sie geht verloren, wenn du das Fenster schließt.", "Trotzdem schließen", "Zurück"),
+                            _ => ("Your work is not saved yet. It will be gone when you close the window.", "Close anyway", "Go back"),
                         };
                         same.dialog()
                             .message(text)

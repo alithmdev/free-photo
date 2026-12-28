@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Remover fundo de foto grátis, converter HEIC em JPG, cortar e reduzir</title>
+<meta name="description" content="Remova o fundo das suas fotos, converta fotos do iPhone (HEIC) em JPG, corte, clareie e reduza várias de uma vez. Sem conta, e suas fotos ficam no seu aparelho.">
+<meta name="theme-color" content="#b9c0c6">
+<link rel="canonical" href="https://alithm.dev/photo/pt/">
+<link rel="alternate" hreflang="en" href="https://alithm.dev/photo/">
+<link rel="alternate" hreflang="es" href="https://alithm.dev/photo/es/">
+<link rel="alternate" hreflang="pt" href="https://alithm.dev/photo/pt/">
+<link rel="alternate" hreflang="de" href="https://alithm.dev/photo/de/">
+<link rel="alternate" hreflang="x-default" href="https://alithm.dev/photo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alithm">
+<meta property="og:title" content="Remover fundo de foto grátis, converter HEIC em JPG, cortar e reduzir">
+<meta property="og:description" content="Remova o fundo das suas fotos, converta fotos do iPhone (HEIC) em JPG, corte, clareie e reduza várias de uma vez. Sem conta, e suas fotos ficam no seu aparelho.">
+<meta property="og:url" content="https://alithm.dev/photo/pt/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://alithm.dev/photo/link.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header id="bar"><a class="name" href="./">Free Photo</a><nav id="langs" aria-label="Idioma"><details><summary>Português</summary><div><a href="../" hreflang="en" lang="en">English</a><a href="../es/" hreflang="es" lang="es">Español</a><a href="../de/" hreflang="de" lang="de">Deutsch</a></div></details></nav><div class="tools" id="tools" hidden></div></header>
+<main>
+  <section id="start">
+    <div class="film" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ask">
+      <h1>Suas fotos, prontas para enviar</h1>
+      <p>Remova o fundo. Converta fotos do iPhone em JPG. Corte, clareie e reduza várias de uma vez.</p>
+      <button class="main" id="choose" type="button">Escolher fotos</button>
+      <p class="fine">Ou solte as fotos aqui. Elas ficam neste aparelho e você não precisa de conta. <a id="get" href="https://alithm.dev/apps/#photo" hidden>Baixe para o seu computador</a></p>
+    </div>
+  </section>
+  <ol id="sheet" hidden></ol>
+  <aside id="side" hidden></aside>
+</main>
+<input id="files" type="file" multiple hidden accept="image/*,.heic,.heif">
+<dialog id="near"></dialog>
+<dialog id="fix"></dialog>
+<div id="said" role="status" aria-live="polite"></div>
+<noscript>Este app precisa de JavaScript. Ele funciona no seu próprio aparelho.</noscript>
+<script type="module" src="../app.mjs"></script>
+</body>
+</html>

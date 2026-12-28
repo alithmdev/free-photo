@@ -189,6 +189,10 @@ addEventListener('paste', (e) => { if (e.clipboardData?.files.length) add([...e.
 addEventListener('beforeunload', (e) => { if (dirty && photos.length) e.preventDefault() })
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(new URL('./sw.js', import.meta.url)).catch(() => {})
 if ('launchQueue' in window) launchQueue.setConsumer(async (l) => { if (l.files?.length) add(await Promise.all(l.files.map((f) => f.getFile()))) })
+// The list of languages closes with a click beside it or with Escape
+const list = $('langs').querySelector('details')
+addEventListener('click', (e) => { if (!list.contains(e.target)) list.open = false })
+list.addEventListener('keydown', (e) => { if (e.key === 'Escape' && list.open) { list.open = false; list.querySelector('summary').focus() } })
 // The installed app has no address bar: it opens in the language chosen last, the first time in the computer's, if we have it.
 if (installed) {
   const others = [...$('langs').querySelectorAll('a')]

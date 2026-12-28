@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: node --test
-  languages: # both languages in a real browser, back and forth
+  languages: # every language in a real browser, from one to the next
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
