@@ -1,5 +1,5 @@
 // The brush: bring parts back or take them away, by hand. Pointers and the screen are here, the arithmetic is in paint.mjs.
-import W from './words.mjs'
+import W from './lang.mjs'
 import * as P from './paint.mjs'
 import { canvas } from './look.mjs'
 

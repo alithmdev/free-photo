@@ -1,9 +1,9 @@
-import W from './words.mjs'
+import W, { LOCALE } from './lang.mjs'
 import * as C from './core.mjs'
 import { openFile, findSubject, draw, make } from './look.mjs'
 import { zip } from './zip.mjs'
 import { fix } from './brush.mjs'
-import { give, unsaved, forComputer } from './give.mjs'
+import { give, unsaved, forComputer, installed } from './give.mjs'
 
 const $ = (id) => document.getElementById(id), files = new Map(), history = C.past([])
 let photos = [], chosen = new Set(), anchor = null, focus = null, dirty = false, fileNo = 0, out = { type: 'jpg', long: 0, most: 0 }, tint = '#bcd7e8'
@@ -15,7 +15,8 @@ function el(tag, set = {}, ...kids) {
 const button = (text, onclick, set = {}) => el('button', { type: 'button', onclick, ...set }, text)
 let hush
 function say(text, bad = false, stay = false) { $('said').textContent = text; $('said').className = bad ? 'bad' : ''; clearTimeout(hush); if (!stay) hush = setTimeout(() => { $('said').textContent = '' }, bad ? 12000 : 5000) }
-const size = (n) => (n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB')
+const tenths = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const size = (n) => (n > 1e6 ? tenths.format(n / 1e6) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB')
 const target = () => (chosen.size ? chosen : new Set(photos.map((p) => p.id))), lead = () => photos.find((p) => chosen.has(p.id)) ?? photos[0]
 
 // ---- state
@@ -47,6 +48,7 @@ const ring = () => { const s = document.createElementNS('http://www.w3.org/2000/
 function show() {
   const any = photos.length > 0, ol = $('sheet'), old = new Map([...ol.children].map((li) => [li.dataset.id, li]))
   $('start').hidden = any; ol.hidden = $('side').hidden = $('tools').hidden = !any
+  $('langs').hidden = files.size > 0 // another language is another page: only before photos are added, so no work gets lost
   photos.forEach((p, i) => {
     let li = old.get(p.id); old.delete(p.id)
     if (!li) { li = el('li', { role: 'option' }, el('div', { className: 'pic' }, el('i', {}, '…')), el('b', {}, p.name), ring()); li.dataset.id = p.id; near.observe(li) }
@@ -135,11 +137,13 @@ async function cut(back) {
 function closer(id) {
   const d = $('near'), big = el('div', { className: 'big' }), strip = el('div', { className: 'strip' }), foot = el('div', { className: 'strip' }); let now = null, old = false, again = false
   const p = () => photos.find((x) => x.id === id), only = (set, kind) => change(C.change(photos, new Set([id]), set), kind && kind + id)
-  d.replaceChildren(strip, big, foot); d.setAttribute('aria-label', p().name); d.onclose = () => { focus = id; show(); card(id)?.focus() }
+  d.replaceChildren(strip, big, foot); d.setAttribute('aria-label', p().name); d.onclose = () => { watch.disconnect(); focus = id; show(); card(id)?.focus() }
+  const fit = (c) => { const r = big.getBoundingClientRect(), k = Math.min((r.width - 44) / c.width, (r.height - 44) / c.height); if (k > 0) { c.style.width = c.width * k + 'px'; c.style.height = c.height * k + 'px' } }
+  const watch = new ResizeObserver(() => big.firstChild && fit(big.firstChild)); watch.observe(big) // a phone that is turned, a window that is pulled
   async function view() {
     if (now) { again = true; return }
     now = true
-    try { do { again = false; const q = p(), c = await draw(q, files.get(q.file), { long: 1100, original: old }); if (q.back === 'clear' && !old) c.className = 'see'; const r = big.getBoundingClientRect(), k = Math.min((r.width - 44) / c.width, (r.height - 44) / c.height); c.style.width = c.width * k + 'px'; c.style.height = c.height * k + 'px'; big.replaceChildren(c) } while (again) } finally { now = null }
+    try { do { again = false; const q = p(), c = await draw(q, files.get(q.file), { long: 1100, original: old }); if (q.back === 'clear' && !old) c.className = 'see'; fit(c); big.replaceChildren(c) } while (again) } finally { now = null }
     const q = p(), b = C.keep(q), t = C.turned(q); big.classList.toggle('can', b.w < t.w - 1 || b.h < t.h - 1); big.dataset.ready = '1'
   }
   const go = (by) => { const to = photos[photos.findIndex((x) => x.id === id) + by]; if (to) closer(to.id) }
@@ -167,10 +171,10 @@ let working = false
 async function save() {
   if (working || !photos.length) return
   working = true
-  const list = photos.filter((p) => target().has(p.id)), names = C.names(list, out.type), done = []
+  const list = photos.filter((p) => target().has(p.id)), names = C.names(list, out.type, W.file.name), done = []
   try {
     for (const [i, p] of list.entries()) { say(W.making(i + 1, list.length), false, true); done.push({ name: names[i], blob: await make(p, files.get(p.file), out) }) }
-    const one = done.length === 1, blob = one ? done[0].blob : zip(await Promise.all(done.map(async (d) => ({ name: d.name, bytes: new Uint8Array(await d.blob.arrayBuffer()) })))), name = one ? names[0] : 'Photos.zip'
+    const one = done.length === 1, blob = one ? done[0].blob : zip(await Promise.all(done.map(async (d) => ({ name: d.name, bytes: new Uint8Array(await d.blob.arrayBuffer()) })))), name = one ? names[0] : W.file.zip + '.zip'
     const got = await give(blob, name)
     if (got) { say(W.saved(got, size(blob.size)) + '. ' + W.hidden); mark(false) } else say('')
   } catch (e) { console.error(e); say(W.failed, true) } finally { working = false }
@@ -183,7 +187,14 @@ addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.class
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); add([...e.dataTransfer.files]) })
 addEventListener('paste', (e) => { if (e.clipboardData?.files.length) add([...e.clipboardData.files]) })
 addEventListener('beforeunload', (e) => { if (dirty && photos.length) e.preventDefault() })
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {})
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(new URL('./sw.js', import.meta.url)).catch(() => {})
 if ('launchQueue' in window) launchQueue.setConsumer(async (l) => { if (l.files?.length) add(await Promise.all(l.files.map((f) => f.getFile()))) })
+// The installed app has no address bar: it opens in the language chosen last, the first time in the computer's, if we have it.
+if (installed) {
+  const others = [...$('langs').querySelectorAll('a')]
+  for (const a of others) a.addEventListener('click', () => localStorage.setItem('lang', a.lang))
+  const want = localStorage.getItem('lang') ?? navigator.language.split('-')[0], to = others.find((a) => a.lang === want)
+  if (to) location.replace(to.href)
+}
 show()
 if (document.getElementById('get')) document.getElementById('get').hidden = !forComputer // the installed app has no such link

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- In Spanish too, at alithm.dev/photo/es/, with a link between the two languages on the start page. The installed app starts in the language you chose last, or else in the language of your computer.
+- A photo you look at closely fits the screen again when you turn your phone or change the window. Before, it could be cut off.
+- iPhone photos keep their colors. Strong greens, blues and reds came out a little dull in browsers that can't open these photos themselves.
+
 ## 0.3.0 (2026-12-28)
 
 - "Fix the edges": when the background is off, paint parts back or take more away. It works with a mouse, a finger or a pen, with zoom, Undo and Redo.

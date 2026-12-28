@@ -29,7 +29,7 @@ async function heic(file, bytes) { // Safari reads iPhone photos itself, other b
   try { const b = await createImageBitmap(file), c = paint(b); b.close(); return c } catch { /* not this browser */ }
   helper ??= new Worker(new URL('./heic.mjs', import.meta.url), { type: 'module' })
   const got = await ask(helper, { bytes: bytes.slice() }), c = canvas(got.w, got.h)
-  c.getContext('2d').putImageData(new ImageData(got.pixels, got.w, got.h), 0, 0)
+  c.getContext('2d').putImageData(new ImageData(got.pixels, got.w, got.h, { colorSpace: got.colors }), 0, 0)
   return c
 }
 /** One question to a helper in the background, one answer. */

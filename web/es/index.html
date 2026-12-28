@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Quitar fondo gratis, pasar fotos HEIC a JPG, recortar y achicar</title>
+<meta name="description" content="Quita el fondo de tus fotos, pasa fotos de iPhone (HEIC) a JPG, recorta, aclara y achica muchas a la vez. Sin cuenta, y tus fotos se quedan en tu dispositivo.">
+<meta name="theme-color" content="#b9c0c6">
+<link rel="canonical" href="https://alithm.dev/photo/es/">
+<link rel="alternate" hreflang="en" href="https://alithm.dev/photo/">
+<link rel="alternate" hreflang="es" href="https://alithm.dev/photo/es/">
+<link rel="alternate" hreflang="x-default" href="https://alithm.dev/photo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alithm">
+<meta property="og:title" content="Quitar fondo gratis, pasar fotos HEIC a JPG, recortar y achicar">
+<meta property="og:description" content="Quita el fondo de tus fotos, pasa fotos de iPhone (HEIC) a JPG, recorta, aclara y achica muchas a la vez. Sin cuenta, y tus fotos se quedan en tu dispositivo.">
+<meta property="og:url" content="https://alithm.dev/photo/es/">
+<meta property="og:locale" content="es_419">
+<meta property="og:image" content="https://alithm.dev/photo/link.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header id="bar"><a class="name" href="./">Free Photo</a><nav id="langs" aria-label="Idioma"><a href="../" hreflang="en" lang="en">English</a></nav><div class="tools" id="tools" hidden></div></header>
+<main>
+  <section id="start">
+    <div class="film" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ask">
+      <h1>Tus fotos, listas para enviar</h1>
+      <p>Quita el fondo. Pasa las fotos de iPhone a JPG. Recorta, aclara y achica muchas a la vez.</p>
+      <button class="main" id="choose" type="button">Elegir fotos</button>
+      <p class="fine">O suéltalas aquí. Se quedan en este dispositivo y no hace falta una cuenta. <a id="get" href="https://alithm.dev/apps/#photo" hidden>Descárgalo para tu computadora</a></p>
+    </div>
+  </section>
+  <ol id="sheet" hidden></ol>
+  <aside id="side" hidden></aside>
+</main>
+<input id="files" type="file" multiple hidden accept="image/*,.heic,.heif">
+<dialog id="near"></dialog>
+<dialog id="fix"></dialog>
+<div id="said" role="status" aria-live="polite"></div>
+<noscript>Esta app necesita JavaScript. Funciona en tu propio dispositivo.</noscript>
+<script type="module" src="../app.mjs"></script>
+</body>
+</html>

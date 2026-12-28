@@ -6,3 +6,7 @@ test('the page of the installed app has no web address', async () => {
   await import('../desktop/prepare.mjs')
   assert.doesNotMatch(fs.readFileSync(new URL('../desktop/web/index.html', import.meta.url), 'utf8'), /https?:|id="get"/)
 })
+test('nor have the pages in other languages', async () => {
+  await import('../desktop/prepare.mjs')
+  assert.doesNotMatch(fs.readFileSync(new URL('../desktop/web/es/index.html', import.meta.url), 'utf8'), /https?:|id="get"/)
+})

@@ -1,4 +1,5 @@
 // What can be done to a photo, as plain numbers. Nothing here touches the screen.
+import en from './words.mjs'
 let last = 0
 export const photo = (file, name, w, h) => ({ id: 'f' + ++last, file, name, w, h, rot: 0, shape: 'as', at: [0.5, 0.5], zoom: 1, light: 0, contrast: 0, warmth: 0, back: 'keep' })
 export const again = (p) => ({ ...p, id: 'f' + ++last })
@@ -55,10 +56,10 @@ export async function under(most, type, make) {
 }
 
 /** Names for saving: no two the same, no signs a computer refuses. */
-export function names(list, type) {
+export function names(list, type, plain = en.file.name) {
   const used = new Map()
   return list.map((p) => {
-    const base = p.name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'photo'
+    const base = p.name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || plain
     let n = base, i = 1
     while (used.has(n.toLowerCase())) n = base + ' ' + ++i
     used.set(n.toLowerCase(), 1)

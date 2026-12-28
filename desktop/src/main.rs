@@ -119,11 +119,17 @@ fn main() {
                     if UNSAVED.load(Relaxed) {
                         api.prevent_close();
                         let gone = same.clone();
+                        // the two languages of the pages; the Spanish one is at /es/
+                        let (text, close, back) = if same.url().is_ok_and(|u| u.path().starts_with("/es/")) {
+                            ("Tu trabajo todavía no está guardado. Se perderá si cierras la ventana.", "Cerrar de todos modos", "Volver")
+                        } else {
+                            ("Your work is not saved yet. It will be gone when you close the window.", "Close anyway", "Go back")
+                        };
                         same.dialog()
-                            .message("Your work is not saved yet. It will be gone when you close the window.")
+                            .message(text)
                             .title("Free Photo")
                             .parent(&same)
-                            .buttons(MessageDialogButtons::OkCancelCustom("Close anyway".into(), "Go back".into()))
+                            .buttons(MessageDialogButtons::OkCancelCustom(close.into(), back.into()))
                             .show(move |yes| {
                                 if yes {
                                     let _ = gone.destroy();

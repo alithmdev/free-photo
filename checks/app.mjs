@@ -134,6 +134,9 @@ try {
     await finger(m, paw, v); await m.shot(S + '/brush-375.jpg'); k = v.k; await pinch(m); v = await where(m)
     ok('phone: two fingers zoom the photo, not the page', v.k > k * 2 && (await m.js('visualViewport.scale')) === 1 && (await undone(m)) === 1, [k, v.k])
     await done(m); ok('phone: Done goes back to the large photo', await m.js(`document.getElementById('near').open`))
+    const spare = `(()=>{const c=document.querySelector('.big canvas').getBoundingClientRect(),r=document.querySelector('.big').getBoundingClientRect();return Math.min(c.left-r.left,r.right-c.right,c.top-r.top,r.bottom-c.bottom)})()`, room = []
+    for (const [width, height] of [[740, 375], [320, 640], [375, 740]]) { await m.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true }); await sleep(300); room.push(Math.round(await m.js(spare))) }
+    ok('phone: the large photo fits again when the phone is turned', room.every((n) => n >= 20), room.join())
     await press(m, 'Done'); await dots(m, 'orig', fs.readFileSync(path.resolve(F, 'chelsea.png'))); await dots(m, 'before', (await png(m)).bytes)
     const got = await m.js(`(()=>{const a=(x,y)=>[...kept.before.data.slice((y*kept.before.width+x)*4,(y*kept.before.width+x)*4+4)].join(),o=(x,y)=>[...kept.orig.data.slice((y*kept.orig.width+x)*4,(y*kept.orig.width+x)*4+4)].join();return [a(220,150)===o(220,150),a(220,260).split(',')[3]]})()`)
     ok('phone: what was painted by hand is saved, the rest is clear', got[0] && got[1] === '0', got)
@@ -142,6 +145,99 @@ try {
     ok('phone 320: the button for the brush is big enough and fits', await m.js(`(()=>{const r=[...document.querySelectorAll('#side button')].find(b=>b.textContent==='Fix the edges').getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth})()`))
     await open(m); v = await where(m); await finger(m, [[150, 90], [300, 220]], v); ok('phone 320: nothing in the brush is cut off', (await fits()) === '', await fits()); await m.shot(S + '/brush-320.jpg')
     await m.size(375, 740); await sleep(300); ok('phone 375: nothing in the brush is cut off', (await fits()) === '', await fits()); await done(m)
+    // ---- Spanish, at /es/. Its own pages, at the end.
+    const es = at + 'es/', started = `!!document.getElementById('tools')?.children.length`
+    const EN = (await import('../web/words.mjs')).default, ES = (await import('../web/words.es.mjs')).default
+    const texts = (o) => Object.values(o).flatMap((v) => (typeof v === 'object' ? texts(v) : typeof v === 'function' ? [0, 1, 2].map((n) => v(n, n, n)) : [v]))
+    const html = (file) => { const h = fs.readFileSync(new URL('../web/' + file, import.meta.url), 'utf8'); return [h.replace(/<[^>]+>/g, ' '), ...[...h.matchAll(/(?:content|aria-label)="([^"]+)"/g)].map((m) => m[1])] }
+    const tokens = (t) => t.toLowerCase().match(/\p{L}{2,}/gu) ?? [], spanishWords = new Set(tokens([...texts(ES), ...html('es/index.html')].join(' ')))
+    const onlyEnglish = new Set(tokens([...texts(EN), ...html('index.html')].join(' ')).filter((x) => !spanishWords.has(x)))
+    const names = ['Free Photo', 'phone photo.jpg', 'example.heic', 'chelsea.png', 'coffee.png', 'astronaut.png', 'rota.png', 'nada.jpg', 'papel.pdf', 'larga.png']
+    const english = (t) => { for (const n of names) t = t.split(n).join(' '); return [...new Set(tokens(t).filter((x) => onlyEnglish.has(x)))].join() }
+    // what a person can see or hear, without the link to the other language and the name of the app
+    const visible = `(()=>{const out=[document.title];for(const e of document.querySelectorAll('body *')){if(e.closest('#langs,.name,noscript,script')||!e.checkVisibility())continue;for(const n of e.childNodes)if(n.nodeType===3&&e.tagName!=='OPTION')out.push(n.textContent);for(const a of ['aria-label','title','placeholder','alt'])out.push(e.getAttribute(a));if(e.tagName==='SELECT')out.push(...[...e.options].map(o=>o.text))}return out.filter(Boolean).join(' | ')})()`
+    const cutOff = `(()=>{const bad=[],seen=e=>!!e&&e.checkVisibility()&&e.getBoundingClientRect().width>0,x=document.createElement('canvas').getContext('2d')
+      if(document.documentElement.scrollWidth>innerWidth)bad.push('the page is wider than the screen')
+      for(const e of document.querySelectorAll('#bar,#side,.strip,dialog[open],#said'))if(seen(e)&&e.scrollWidth>e.clientWidth+1)bad.push((e.id||e.className)+' scrolls sideways')
+      for(const e of document.querySelectorAll('button,a,select,input:not([type=file]),h1,p,label,legend,span,output')){if(!seen(e))continue;const r=e.getBoundingClientRect(),c=getComputedStyle(e),t=(e.textContent||e.id||e.tagName).slice(0,40)
+        if(r.left<-1||r.right>innerWidth+1||(e.clientWidth&&e.scrollWidth>e.clientWidth+1))bad.push('sticks out: '+t)
+        if(e.tagName==='BUTTON'&&(e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))/(parseFloat(c.lineHeight)||22)>2.6&&e.scrollHeight>60)bad.push('three lines: '+t)
+        if(e.tagName==='SELECT'){const q=e.cloneNode(true);q.style.cssText='position:absolute;visibility:hidden;width:max-content;min-width:0';e.after(q);if(e.offsetWidth<q.offsetWidth-1)bad.push('cut in the list: '+e.options[e.selectedIndex].text+' '+e.offsetWidth+'/'+q.offsetWidth);q.remove()}}
+      for(const e of document.querySelectorAll('dialog[open] .strip button'))if(seen(e)&&e.getBoundingClientRect().bottom>innerHeight+1)bad.push('below the screen: '+e.textContent)
+      if(innerWidth===375)for(const e of document.querySelectorAll('#tools button'))if(seen(e)&&e.offsetHeight>46)bad.push('two lines: '+e.textContent)
+      return bad.join(', ')})()`
+    const heard = `window.heard=[];new MutationObserver(()=>{const t=document.getElementById('said')?.textContent;if(t&&window.heard.at(-1)!==t)window.heard.push(t)}).observe(document,{subtree:true,childList:true,characterData:true})`
+    // files made in the page: nothing is written next to the fixtures
+    const hand = (p, list) => p.js(`(async()=>{const t=new DataTransfer();for(const [name,kind] of ${JSON.stringify(list)}){let part=[];if(kind==='rota')part=[new Uint8Array([137,80,78,71,13,10,26,10,1,2,3])];if(kind==='papel')part=['%PDF-1.4 nothing'];if(kind==='larga'){const c=new OffscreenCanvas(17000,60);c.getContext('2d').fillRect(0,0,900,60);part=[await c.convertToBlob()]}t.items.add(new File(part,name))}const i=document.getElementById('files');i.files=t.files;i.dispatchEvent(new Event('change'))})()`)
+    const pick = (p, n) => p.js(`document.querySelectorAll('#sheet li')[${n}].click()`), said = (p) => p.js(`document.getElementById('said').textContent`)
+    const fake = (p, mask) => p.js(`window.Worker=class extends EventTarget{postMessage({id}){setTimeout(()=>this.dispatchEvent(new MessageEvent('message',{data:${mask ? '{id,mask:new Float32Array(16),n:4,stretch:false}' : "{id,error:'stand-in'}"}})))}terminate(){}}`)
+    const spanish = async (p, wide) => {
+      const phone = wide < 700, tall = phone ? 740 : 800, shot = (name, width) => p.shot(`${S}/es-${name}-${width}.jpg`), heardAll = []
+      const fine = async (where, width) => { await sleep(200); const left = english(await p.js(visible)), cut = await p.js(cutOff); ok(`es ${width}: ${where}: all Spanish, nothing cut off`, !left && !cut, left + ' / ' + cut) }
+      // every state on the phone is looked at at 320 px too
+      const look = async (where, name) => { await fine(where, wide); if (name) await shot(name, wide); if (phone) { await p.size(320, 640); await fine(where, 320); if (name) await shot(name, 320); await p.size(375, tall); await sleep(150) } }
+      const side = async (name) => { await p.js(`document.getElementById('side').scrollIntoView();document.getElementById('side').scrollTop=0`); await sleep(100); await shot(name, wide); await p.js(`[...document.querySelectorAll('#side fieldset')].at(-1).scrollIntoView({block:'end'})`); await sleep(100); await shot(name + '-file', wide); await p.js(`scrollTo(0,0)`) }
+      const open = async () => { heardAll.push(...await p.js('window.heard??[]')); await p.open(es); await p.until(started) }
+      await catchFiles(p); await p.send('Page.addScriptToEvaluateOnNewDocument', { source: heard }); await p.open(es); await p.until(started)
+      await look('the start page', 'start')
+      const link = await p.js(`(()=>{const a=document.querySelector('#langs a'),lum=c=>{const [r,g,b]=c.match(/[\\d.]+/g).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b},a1=lum(getComputedStyle(a).color),a2=lum(getComputedStyle(document.getElementById('bar')).backgroundColor);return [a.checkVisibility(),a.textContent,a.lang,a.getBoundingClientRect().height,(Math.max(a1,a2)+.05)/(Math.min(a1,a2)+.05)]})()`)
+      ok(`es ${wide}: the link to English is there, 44 px high, readable`, link[0] && link[1] === 'English' && link[2] === 'en' && link[3] >= 44 && link[4] >= 4.5, link)
+      await put(p, 'chelsea.png'); await p.until(pics(1), 15000)
+      ok(`es ${wide}: the link is gone once a photo is added`, await p.js(`!document.querySelector('#langs a').checkVisibility()`))
+      await look('one photo', 'one'); await side('one-side')
+      await press(p, 'Ver de cerca'); await p.until(`document.querySelector('.big')?.dataset.ready`); await look('look closer, one photo'); await press(p, 'Listo')
+      await put(p, 'example.heic', 'coffee.png', 'astronaut.png'); await p.until(pics(4), 25000); await look('many photos', 'many')
+      await pick(p, 1); await look('one photo chosen'); await press(p, 'Guardar foto'); const jpg = await given(p, '.jpg'), wh = jpegSize(jpg.bytes)
+      ok(`es ${wide}: opens a HEIC and saves a JPG`, jpg.name === 'example.jpg' && !!wh && wh[0] > 100, [jpg.name, wh]); await look('one saved')
+      await pick(p, 2); await look('two photos chosen'); await pick(p, 1); await pick(p, 2)
+      await press(p, 'Quitar'); await p.until(`document.querySelectorAll('.pic .see').length===4`, 60000); await sleep(300); ok(`es ${wide}: background taken away`, true)
+      await look('the backgrounds are away', 'cut'); await side('cut-side')
+      await press(p, 'Color'); await sleep(400); await look('a colored background'); await press(p, 'Quitar'); await sleep(300)
+      await pick(p, 0); await press(p, 'Corregir los bordes'); await p.until(`document.querySelector('.stage')?.dataset.ready`, 30000); await sleep(150); await look('fix the edges', 'fix')
+      await p.js(`document.getElementById('brush-done').click()`); await p.until(`!document.querySelector('.stage')`)
+      await press(p, 'Ver de cerca'); await p.until(`document.querySelector('.big')?.dataset.ready`); await look('look closer, background away', 'near'); await press(p, 'Listo'); await pick(p, 0)
+      await p.js(`window.given=[]`); await press(p, 'Guardar 4 fotos'); const zip = await given(p, '.zip'); await p.until(`/Fotos\\.zip/.test(document.getElementById('said').textContent)`)
+      ok(`es ${wide}: the zip has a Spanish name`, zip.name === 'Fotos.zip', zip.name); await look('saved', 'saved')
+      await open(); await hand(p, [['rota.png', 'rota'], ['nada.jpg', 'nada'], ['papel.pdf', 'papel']]); await p.until(`document.getElementById('said').className==='bad'&&/papel/.test(document.getElementById('said').textContent)`)
+      const bad = await said(p); ok(`es ${wide}: a broken, an empty and a wrong file are named`, /No se puede abrir rota\.png/.test(bad) && /nada\.jpg está vacía/.test(bad) && /papel\.pdf no es una foto/.test(bad), bad); await look('three files that do not open', 'errors')
+      await hand(p, [['larga.png', 'larga']]); await p.until(pics(1), 30000); ok(`es ${wide}: a very large photo is told`, /muy grande/.test(await said(p))); await look('a very large photo')
+      // things that go wrong, with stand-ins. What the app writes to the console then is expected.
+      const before = b.errors.length
+      await open(); await put(p, 'chelsea.png'); await p.until(pics(1), 15000); await fake(p, false); await press(p, 'Quitar'); await p.until(`document.getElementById('said').className==='bad'`); await look('the background could not be taken away', 'failed')
+      await p.js(`window.toBlob=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(f){f(null)}`); await press(p, 'Guardar foto'); await p.until(`/No se pudieron/.test(document.getElementById('said').textContent)`); await look('saving failed'); await p.js(`HTMLCanvasElement.prototype.toBlob=window.toBlob`)
+      await fake(p, true); await press(p, 'Quitar'); await p.until(`document.querySelector('.pic .see')`, 30000); await press(p, 'Corregir los bordes'); await p.until(`document.querySelector('.stage')?.dataset.ready`, 30000); await look('nothing was found', 'nothing'); await p.js(`document.getElementById('brush-done').click()`); await p.until(`!document.querySelector('.stage')`)
+      await p.js(`window.createImageBitmap=()=>Promise.reject(new Error('stand-in'))`); await press(p, 'Corregir los bordes'); await p.until(`/no puede/.test(document.querySelector('.stage p')?.textContent)`); await look('the brush cannot open it'); await p.js(`document.getElementById('brush-done').click()`)
+      await sleep(200); b.errors.splice(before)
+      heardAll.push(...await p.js('window.heard')); const left = english(heardAll.join(' | '))
+      ok(`es ${wide}: every message was Spanish`, heardAll.length > 10 && !left, left + ' in ' + heardAll.length)
+      await p.close()
+    }
+    await spanish(await b.page(1280, 800, { awake: true }), 1280)
+    await spanish(await b.page(375, 740, { touch: true, scale: 2, awake: true }), 375)
+    // by link to the other language and back. The website never goes there by itself.
+    const on = (p, where, lang) => p.until(`location.pathname===${JSON.stringify(where)}&&document.documentElement.lang===${JSON.stringify(lang)}&&` + started)
+    const follow = (p) => p.js(`document.querySelector('#langs a').click()`), heading = (p) => p.js(`document.querySelector('h1').textContent`), address = (p) => p.js('location.pathname')
+    const computer = async (p, acceptLanguage) => p.send('Emulation.setUserAgentOverride', { userAgent: await p.js('navigator.userAgent'), acceptLanguage })
+    const w = await b.page(1280, 800, { awake: true }); await w.open(es); await on(w, '/es/', 'es')
+    await follow(w); await on(w, '/', 'en'); ok('link: Spanish to English', (await heading(w)) === 'Photos in, ready to send')
+    await follow(w); await on(w, '/es/', 'es'); ok('link: English to Spanish', (await heading(w)) === 'Tus fotos, listas para enviar')
+    await computer(w, 'es-MX'); await w.open(at); await on(w, '/', 'en'); await sleep(500)
+    const stayed = await w.js(`navigator.language+' '+location.pathname+' '+localStorage.length`); ok('website: a Spanish computer stays on the address it asked for', stayed === 'es-MX / 0', stayed); await w.close()
+    // the installed app, played by a stand-in for what Tauri gives the page
+    const app = await b.page(1280, 800, { awake: true }); await app.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__TAURI_INTERNALS__={invoke:async()=>null}' }); await computer(app, 'es-MX')
+    await app.open(at); await on(app, '/es/', 'es'); ok('app: the first time in the language of the computer', true)
+    await follow(app); await on(app, '/', 'en'); await app.open(at); await sleep(500); ok('app: English was chosen last, so English', (await address(app)) === '/')
+    await computer(app, 'en-US'); await follow(app); await on(app, '/es/', 'es'); await app.open(at); await on(app, '/es/', 'es'); ok('app: Spanish was chosen last, so Spanish', true)
+    await app.js('localStorage.clear()'); await app.open(at); await sleep(500); ok('app: an English computer starts in English', (await address(app)) === '/'); await app.close()
+    // without internet: the server is stopped. The app keeps the files by itself only over https, so the check asks for it here.
+    const o = await b.page(1280, 800, { awake: true }); await catchFiles(o); await o.open(es); await on(o, '/es/', 'es')
+    await o.js(`navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>1)`); await o.until(`!!navigator.serviceWorker.controller`, 20000)
+    server.close(); server.closeAllConnections()
+    ok('offline: the server is gone', await fetch(at).then(() => false, () => true))
+    await o.open(at); await on(o, '/', 'en'); ok('offline: the English page opens', (await heading(o)) === 'Photos in, ready to send')
+    await o.open(es); await on(o, '/es/', 'es'); ok('offline: the Spanish page opens, in Spanish', (await o.js(`document.getElementById('choose').textContent`)) === 'Elegir fotos')
+    await put(o, 'example.heic'); await o.until(pics(1), 30000); await press(o, 'Guardar foto'); const off = (await given(o, '.jpg')).name; ok('offline: opens a HEIC and saves a JPG at /es/', off === 'example.jpg', off)
+    await press(o, 'Quitar'); await o.until(`document.querySelector('.pic .see')`, 60000); ok('offline: the background is taken away at /es/', true)
   }
   ok('no errors in the browser', !b.errors.length, b.errors.join(' | '))
 } catch (e) { ok('ran to the end', false, e.message + ' ' + b.errors.join(' | ')) } finally { b.close(); server.close(); server.closeAllConnections() }
