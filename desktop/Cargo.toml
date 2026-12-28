@@ -1,6 +1,6 @@
 [package]
 name = "free-photo"
-version = "0.2.1"
+version = "0.2.2"
 description = "Turn iPhone photos into JPG, take the background away, crop, brighten and shrink many photos at once."
 authors = ["Alithm"]
 license = "MIT"
