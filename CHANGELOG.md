@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-28)
 
 - In Spanish too, at alithm.dev/photo/es/, with a link between the two languages on the start page. The installed app starts in the language you chose last, or else in the language of your computer.
 - A photo you look at closely fits the screen again when you turn your phone or change the window. Before, it could be cut off.

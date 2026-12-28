@@ -1,6 +1,6 @@
 name: Test and publish
 on:
-  push: { branches: [main, spanish] }
+  push: { branches: [main] }
   pull_request:
 permissions: { contents: read }
 jobs:
